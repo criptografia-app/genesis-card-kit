@@ -32,6 +32,29 @@ class ValidateTests(unittest.TestCase):
         problems = validate(data)
         self.assertTrue(any("private key" in p for p in problems))
 
+    def test_other_key_material_refused(self):
+        # Public test vectors only: Bitcoin wiki WIF example, BIP32 test
+        # vector 1 master xprv, BIP39 all-"abandon" mnemonic.
+        for value, kind in (
+            ("5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ", "WIF"),
+            ("key KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn here", "WIF"),
+            ("xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi", "xprv"),
+            ("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", "seed phrase"),
+        ):
+            data = copy.deepcopy(SAMPLE)
+            data["notes"] = {"backup": value}
+            problems = validate(data)
+            self.assertTrue(any("REFUSED" in p and kind in p for p in problems), value[:12])
+            self.assertFalse(any(value in p for p in problems))  # never echoed
+
+    def test_addresses_and_prose_not_refused(self):
+        data = copy.deepcopy(SAMPLE)
+        data["notes"] = ["bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+                         "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2",
+                         "card is in the safe at home and mom knows where it is",
+                         "store it away from your phone in a dry cool place okay"]
+        self.assertEqual(validate(data), [])
+
     def test_company_requires_second_approver(self):
         data = copy.deepcopy(SAMPLE)
         data["context"] = "company"
