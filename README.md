@@ -194,6 +194,23 @@ non-negotiables:
 - **Later** — Bitcoin version of the card is planned (production is not
   funded yet — no date promised, honestly).
 
+## Run with Docker
+
+Nothing to install locally. Every push to `main` publishes a multi-arch image
+(amd64 and arm64) that runs as a non-root user and needs no network access:
+
+- `ghcr.io/criptografia-app/genesis-card-kit`
+- `criptografia/genesis-card-kit` on Docker Hub
+
+Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+
+```bash
+docker run --rm --network none -v "$PWD:/work:ro" ghcr.io/criptografia-app/genesis-card-kit my-checklist.json
+```
+
+The unit tests also run inside Docker: `docker build --target test .`
+(CI runs them on every push and pull request, then smoke-tests the image).
+
 ## FAQ
 
 **Does CRIPTOGRAFIA hold or recover my keys?**
