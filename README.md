@@ -109,7 +109,7 @@ OK
 | Setup guides EN + PT | Inspect seal → watch-only first → import via QR only when spending → test small, both directions → store like cash | The order of operations *is* the security |
 | Safety rules EN + PT | 8 rules, read before breaking the seal | Prevents the irreversible mistakes |
 | Printable checklist (`checklist.html`) | Tick, print, keep with the card; live progress count | Works for family/company handover, no account needed |
-| Validator (`checklist.py`) | Checks all required steps; **refuses** files containing anything private-key-shaped (64-hex) or seed-phrase-like | A checklist must never become a key backup |
+| Validator (`checklist.py`) | Checks all required steps; **refuses** files containing anything private-key-shaped (64-hex, WIF, xprv; checksum-verified) or seed-phrase-like (12–24 lowercase words, or a labelled seed phrase) | A checklist must never become a key backup |
 | Family/company contexts | `personal` / `family` / `company`; company requires a named second approver | Gifting and treasury basics, not just solo use |
 | Fake placeholders only | Sample holder/address are explicitly fake | Safe to share, screenshot and teach from |
 
@@ -225,7 +225,10 @@ looks tampered, don't open it and contact us.
 **Why does the validator reject a 64-hex string?**
 Because that is the shape of a private key, and a checklist file must never
 become a key backup. It refuses by shape rather than guessing — even an
-all-zeros fake is rejected, and the tests prove it.
+all-zeros fake is rejected, and the tests prove it. WIF keys and extended
+private keys (xprv/tprv/…) are refused too, confirmed by their Base58Check
+checksum so public addresses pass, and so is any value that is exactly 12–24
+lowercase words (the shape of a BIP39 seed phrase).
 
 **Is importing into MetaMask safe?**
 It makes that phone a hot wallet for the account. Prefer watch-only for
