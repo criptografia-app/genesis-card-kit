@@ -9,7 +9,7 @@
 <p align="center"><strong>Cold storage you can hold. Setup you can follow. EN + PT.</strong><br>
 Onboarding kit for the Genesis Card EVM cold-wallet: guides, safety rules, printable checklist and a validator. No real keys anywhere in this repo.</p>
 
-<p align="center">![status: beta · pre-revenue](https://img.shields.io/badge/status-beta%20%C2%B7%20pre-revenue-e09040?style=flat-square&labelColor=04060a) ![card: R$ 49,90](https://img.shields.io/badge/card-R%24%2049%2C90-ff7ac6?style=flat-square&labelColor=04060a) ![guides: EN + PT](https://img.shields.io/badge/guides-EN%20%2B%20PT-F7C948?style=flat-square&labelColor=04060a) ![custody: self · sealed](https://img.shields.io/badge/custody-self%20%C2%B7%20sealed-19f59a?style=flat-square&labelColor=04060a) ![license: MIT](https://img.shields.io/badge/license-MIT-c8a448?style=flat-square&labelColor=04060a)</p>
+<p align="center"><img alt="status: beta · pre-revenue" src="https://img.shields.io/badge/status-beta%20%C2%B7%20pre-revenue-e09040?style=flat-square&labelColor=04060a"> <img alt="card: R$ 49,90" src="https://img.shields.io/badge/card-R%24%2049%2C90-ff7ac6?style=flat-square&labelColor=04060a"> <img alt="guides: EN + PT" src="https://img.shields.io/badge/guides-EN%20%2B%20PT-F7C948?style=flat-square&labelColor=04060a"> <img alt="custody: self · sealed" src="https://img.shields.io/badge/custody-self%20%C2%B7%20sealed-19f59a?style=flat-square&labelColor=04060a"> <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-c8a448?style=flat-square&labelColor=04060a"></p>
 
 <p align="center">
   <a href="https://criptografia.app"><strong>criptografia.app</strong></a> ·
