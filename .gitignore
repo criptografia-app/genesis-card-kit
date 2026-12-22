@@ -1,0 +1,17 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+
+# Local env / secrets — never commit real keys, checklists with real data
+.env
+.env.*
+*.key
+*.pem
+my-checklist.json

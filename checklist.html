@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Genesis Card — Checklist / Lista de Verificação</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f4f6f8; color: #14202b; line-height: 1.5; }
+    main { width: min(760px, 100% - 2rem); margin: 2rem auto; background: #fff; border: 1px solid #d8e0e8; border-radius: 14px; padding: 1.6rem; }
+    h1 { margin: 0 0 .3rem; font-size: 1.5rem; }
+    .eyebrow { letter-spacing: .3em; font-size: .72rem; font-weight: 700; color: #0a7a55; margin: 0; }
+    .warn { border: 1px dashed #c47b12; background: #fff7e8; border-radius: 10px; padding: .8rem 1rem; }
+    fieldset { border: 1px solid #d8e0e8; border-radius: 10px; margin: 1rem 0; }
+    legend { font-weight: 700; padding: 0 .4rem; }
+    label { display: flex; gap: .6rem; align-items: flex-start; padding: .45rem .2rem; cursor: pointer; }
+    input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin-top: .2rem; flex: none; }
+    .en { color: #5a6b7a; font-size: .9em; display: block; }
+    button { background: #0a7a55; color: #fff; border: 0; border-radius: 999px; padding: .6rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; }
+    #progress { font-weight: 700; }
+    footer { color: #5a6b7a; font-size: .9rem; }
+    @media print {
+      body { background: #fff; }
+      main { border: 0; margin: 0; width: 100%; }
+      button { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">CRIPTOGRAFIA</p>
+  <h1>Genesis Card — Checklist</h1>
+  <p>Para família ou empresa. Marque cada passo, imprima e guarde com o cartão
+     (nunca junto de foto do verso — foto do verso é proibida).
+     <span class="en">For family or company. Tick each step, print it, keep it with the card
+     (never with a photo of the back — photographing the back is forbidden).</span></p>
+
+  <p class="warn"><strong>Lacre aberto = sem devolução / sem garantia.</strong>
+     O Marco / a CRIPTOGRAFIA não guardam suas chaves: autocustódia, sem recuperação.
+     <span class="en">Seal opened = no return / no warranty. Marco / CRIPTOGRAFIA do not
+     hold your keys: self-custody, no recovery.</span></p>
+
+  <form id="checklist">
+    <fieldset>
+      <legend>Antes de abrir / Before opening</legend>
+      <label><input type="checkbox" required> Inspecionei o lacre: intacto, sem violação
+        <span class="en">Seal inspected: intact, no tampering</span></label>
+      <label><input type="checkbox" required> Li as regras de segurança (docs/safety-rules.md)
+        <span class="en">Safety rules read</span></label>
+      <label><input type="checkbox" required> Entendo: lacre aberto = sem devolução/sem garantia
+        <span class="en">I understand: seal opened = no return/no warranty</span></label>
+      <label><input type="checkbox" required> Entendo: autocustódia, ninguém recupera minha chave
+        <span class="en">I understand: self-custody, nobody can recover my key</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Configuração / Setup</legend>
+      <label><input type="checkbox" required> Endereço da frente verificado caractere por caractere
+        <span class="en">Front address verified character-for-character</span></label>
+      <label><input type="checkbox" required> Conta somente leitura (watch-only) adicionada no MetaMask
+        <span class="en">Watch-only account added in MetaMask</span></label>
+      <label><input type="checkbox" required> Valor pequeno de teste enviado e confirmado
+        <span class="en">Small test amount sent and confirmed</span></label>
+      <label><input type="checkbox" required> Valor pequeno de teste recebido de volta (controle provado)
+        <span class="en">Small test amount received back (control proven)</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Guarda / Storage — família e empresa</legend>
+      <label><input type="checkbox" required> Local de guarda escolhido (fogo/água, longe do celular)
+        <span class="en">Storage location chosen (fire/water-safe, away from phone)</span></label>
+      <label><input type="checkbox" required> Pessoa de confiança sabe onde está (sem ver o verso)
+        <span class="en">Trusted person knows where it is (without seeing the back)</span></label>
+      <label><input type="checkbox"> Empresa: segundo aprovador nomeado
+        <span class="en">Company: second approver named</span></label>
+      <label><input type="checkbox"> Chamada de configuração de 30 min agendada
+        <span class="en">30-min setup call booked</span></label>
+    </fieldset>
+
+    <p id="progress" aria-live="polite"></p>
+    <button type="button" onclick="window.print()">Imprimir / Print</button>
+  </form>
+
+  <footer>
+    <p>Genesis Card R$ 49,90 pelo canal próprio · Kit + chamada de 30 min:
+       <a href="https://criptografia.app">criptografia.app</a> (WhatsApp no site) ·
+       <a href="mailto:marco@criptografia.app">marco@criptografia.app</a></p>
+  </footer>
+</main>
+<script>
+  "use strict";
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"]'));
+  var progress = document.getElementById("progress");
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    progress.textContent = done + " / " + boxes.length + " passos concluídos · steps done";
+  }
+  boxes.forEach(function (b) { b.addEventListener("change", update); });
+  update();
+</script>
+</body>
+</html>

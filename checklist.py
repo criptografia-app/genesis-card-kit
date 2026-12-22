@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Genesis Card onboarding checklist validator (CRIPTOGRAFIA).
+
+Validates a JSON checklist for family/company Genesis Card setup. It checks
+that every required safety step is acknowledged and — critically — refuses
+checklists that contain anything that looks like a real private key or seed
+phrase. Never put a real private key in a checklist file.
+
+Usage:
+    python3 checklist.py examples/sample-checklist.json
+
+Exit codes: 0 = complete & safe, 1 = incomplete/invalid, 2 = usage/IO error.
+No dependencies; Python 3.9+.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+# Required boolean steps. Keep in sync with checklist.html.
+REQUIRED_STEPS = [
+    "seal_inspected_intact",
+    "safety_rules_read",
+    "address_verified",
+    "watch_only_added",
+    "test_amount_sent",
+    "test_amount_received_back",
+    "storage_location_chosen",
+    "trusted_person_informed",
+    "understands_no_return_after_seal_opened",
+    "understands_self_custody_no_key_recovery",
+]
+
+# Optional steps: reported, but do not block completion.
+OPTIONAL_STEPS = [
+    "setup_call_booked",
+    "company_second_approver_named",
+]
+
+# Patterns that must NEVER appear in a checklist file. A 64-hex-char string is
+# private-key-shaped; we reject it outright rather than guess.
+PRIVATE_KEY_RE = re.compile(r"\b(?:0x)?[0-9a-fA-F]{64}\b")
+SEED_PHRASE_HINT_RE = re.compile(r"\b(seed phrase|mnemonic)\s*[:=]", re.IGNORECASE)
+
+
+def validate(data: dict) -> list[str]:
+    """Return a list of problems; empty list means the checklist passes."""
+    problems: list[str] = []
+
+    if not isinstance(data, dict):
+        return ["checklist root must be a JSON object"]
+
+    raw = json.dumps(data)
+    if PRIVATE_KEY_RE.search(raw):
+        problems.append(
+            "REFUSED: a 64-hex-character value looks like a private key. "
+            "Remove it — never store a private key in a file."
+        )
+    if SEED_PHRASE_HINT_RE.search(raw):
+        problems.append(
+            "REFUSED: checklist appears to contain a seed phrase / mnemonic. "
+            "Remove it — never store it in a file."
+        )
+
+    holder = data.get("holder")
+    if not isinstance(holder, str) or not holder.strip():
+        problems.append("holder: missing or empty (use a name or role, e.g. 'family' / 'company treasury')")
+
+    context = data.get("context")
+    if context not in ("family", "company", "personal"):
+        problems.append("context: must be one of 'family', 'company', 'personal'")
+
+    steps = data.get("steps")
+    if not isinstance(steps, dict):
+        problems.append("steps: missing or not an object")
+        return problems
+
+    for step in REQUIRED_STEPS:
+        value = steps.get(step)
+        if value is not True:
+            problems.append(f"steps.{step}: not completed (must be true)")
+
+    for step in steps:
+        if step not in REQUIRED_STEPS and step not in OPTIONAL_STEPS:
+            problems.append(f"steps.{step}: unknown step (typo? remove or rename)")
+
+    # Company custody should name a second approver (optional for others).
+    if context == "company" and steps.get("company_second_approver_named") is not True:
+        problems.append(
+            "steps.company_second_approver_named: required for company context"
+        )
+
+    return problems
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2:
+        print(__doc__.strip().splitlines()[-4], file=sys.stderr)
+        print("usage: python3 checklist.py <checklist.json>", file=sys.stderr)
+        return 2
+
+    path = Path(argv[1])
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read checklist {path}: {exc}", file=sys.stderr)
+        return 2
+
+    problems = validate(data)
+    if problems:
+        print(f"✗ Checklist INCOMPLETE / UNSAFE ({len(problems)} problem(s)):")
+        for problem in problems:
+            print(f"  - {problem}")
+        return 1
+
+    print("✓ Checklist complete: all required Genesis Card safety steps acknowledged.")
+    print("  Reminder: Marco / CRIPTOGRAFIA do not hold your keys — self-custody, no recovery.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
