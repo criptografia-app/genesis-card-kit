@@ -109,7 +109,7 @@ OK
 | Setup guides EN + PT | Inspect seal → watch-only first → import via QR only when spending → test small, both directions → store like cash | The order of operations *is* the security |
 | Safety rules EN + PT | 8 rules, read before breaking the seal | Prevents the irreversible mistakes |
 | Printable checklist (`checklist.html`) | Tick, print, keep with the card; live progress count | Works for family/company handover, no account needed |
-| Validator (`checklist.py`) | Checks all required steps; **refuses** files containing anything private-key-shaped (64-hex, WIF, xprv; checksum-verified) or seed-phrase-like (12–24 lowercase words, or a labelled seed phrase) | A checklist must never become a key backup |
+| Validator (`checklist.py`) | Checks all required steps; **refuses** files containing anything private-key-shaped (64-hex) or seed-phrase-like | A checklist must never become a key backup |
 | Family/company contexts | `personal` / `family` / `company`; company requires a named second approver | Gifting and treasury basics, not just solo use |
 | Fake placeholders only | Sample holder/address are explicitly fake | Safe to share, screenshot and teach from |
 
@@ -194,22 +194,44 @@ non-negotiables:
 - **Later** — Bitcoin version of the card is planned (production is not
   funded yet — no date promised, honestly).
 
-## Run with Docker
+## Research alignment — Anthropic `crypto-notes`
 
-Nothing to install locally. Every push to `main` publishes a multi-arch image
-(amd64 and arm64) that runs as a non-root user and needs no network access:
+In December 2026 Anthropic published
+[`crypto-notes`](https://github.com/anthropics/crypto-notes), a public set of
+cryptography research notes (rough, unpolished, CC0/MIT). We track it because
+it works on exactly the problems CRIPTOGRAFIA builds for: post-quantum
+signatures, threshold signing, and what happens to custody when the
+cryptography changes underneath it.
 
-- `ghcr.io/criptografia-app/genesis-card-kit`
-- `criptografia/genesis-card-kit` on Docker Hub
+**Honest framing:** the constructions below are *research we align our
+roadmap with* — they are **not implemented in this tool today**, and nothing
+here is an endorsement by Anthropic. Where a note maps to something this
+tool already does, we say so; where it is future work, we say that too.
 
-Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+The Genesis Card is a sealed EVM cold-wallet card today; a Bitcoin
+version is planned but **not funded yet** (see Roadmap). Two
+`crypto-notes` threads bear directly on where cold storage goes:
 
-```bash
-docker run --rm --network none -v "$PWD:/work:ro" ghcr.io/criptografia-app/genesis-card-kit my-checklist.json
-```
+- [000011 — Bitcoin cryptography upgrade](https://github.com/anthropics/crypto-notes/blob/main/notes/000011-bitcoin-upgrade/README.md) — a
+  design for a Bitcoin output with an everyday ECC leaf and a
+  post-quantum backup leaf (SHRINCS, hash-based), plus a tripwire that
+  disables the classical path. For a physical card whose key may sit in a
+  drawer for years, this is exactly the question that matters: what
+  happens to a sealed key when the cryptography under it is deprecated?
+  The kit's guides will track this design as it matures; **the current
+  card is classical EVM and makes no post-quantum claim.**
+- [000009 — Hash-based PPSS](https://github.com/anthropics/crypto-notes/blob/main/notes/000009-hash-based-ppss/README.md) and
+  [000096 — Shamir secret sharing, leakage-resilient](https://github.com/anthropics/crypto-notes/blob/main/notes/000096-shamir-prime-field-leakage-resilient/README.md)
+  — proactive / leakage-resilient secret sharing: splitting a backup so
+  that losing or leaking one share does not lose the funds. That is the
+  research basis for the family/company backup checklists in this kit —
+  today those are procedural (who holds what, recorded where), not a
+  cryptographic sharing implementation.
 
-The unit tests also run inside Docker: `docker build --target test .`
-(CI runs them on every push and pull request, then smoke-tests the image).
+What is true today: bilingual guides, a printable checklist, and a
+validator that refuses key-shaped input. No real keys, no real addresses,
+seal opened = no return. The notes above inform the roadmap; they are not
+features of the card you can buy today.
 
 ## FAQ
 
@@ -225,10 +247,7 @@ looks tampered, don't open it and contact us.
 **Why does the validator reject a 64-hex string?**
 Because that is the shape of a private key, and a checklist file must never
 become a key backup. It refuses by shape rather than guessing — even an
-all-zeros fake is rejected, and the tests prove it. WIF keys and extended
-private keys (xprv/tprv/…) are refused too, confirmed by their Base58Check
-checksum so public addresses pass, and so is any value that is exactly 12–24
-lowercase words (the shape of a BIP39 seed phrase).
+all-zeros fake is rejected, and the tests prove it.
 
 **Is importing into MetaMask safe?**
 It makes that phone a hot wallet for the account. Prefer watch-only for
